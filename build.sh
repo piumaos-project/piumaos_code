@@ -65,6 +65,9 @@ apt-get install -y --no-install-recommends \
   pcmanfm \
   feh \
   lxterminal \
+  arc-theme \
+  python3-tk \
+  papirus-icon-theme \
   sudo
 
 echo "$OS_ID" > /etc/hostname
@@ -134,6 +137,7 @@ fi
 chroot "$CHROOT_DIR" bash -c "
   chown -R user:user /home/user
   chmod +x /home/user/.config/openbox/autostart 2>/dev/null || true
+  chmod +x /usr/local/bin/* 2>/dev/null || true
   apt-get clean
   rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
   rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
@@ -151,7 +155,7 @@ cp "$CHROOT_DIR"/boot/initrd.img-* "$ISO_DIR/live/initrd"
 mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
   -comp xz -b 1M -Xdict-size 100% -noappend
 
-# 7. Menu GRUB (senza quiet per vedere eventuali messaggi di boot)
+# 7. Menu GRUB
 cat << EOF > "$ISO_DIR/boot/grub/grub.cfg"
 set default="0"
 set timeout=3
@@ -159,7 +163,7 @@ set menu_color_normal=white/black
 set menu_color_highlight=black/light-cyan
 
 menuentry "Avvia $OS_NAME (Live)" {
-    linux /live/vmlinuz boot=live
+    linux /live/vmlinuz boot=live quiet
     initrd /live/initrd
 }
 

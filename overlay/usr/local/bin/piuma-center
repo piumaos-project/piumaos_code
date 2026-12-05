@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+import subprocess
+import tkinter as tk
+from tkinter import messagebox
+
+def get_ram():
+    try:
+        out = subprocess.check_output(["free", "-h"], text=True).splitlines()[1].split()
+        return f"{out[2]} usati su {out[1]}"
+    except Exception:
+        return "Non disponibile"
+
+def get_kernel():
+    try:
+        return subprocess.check_output(["uname", "-r"], text=True).strip()
+    except Exception:
+        return "Linux"
+
+def run_cmd(cmd):
+    subprocess.Popen(cmd, shell=True)
+
+root = tk.Tk()
+root.title("PiumaCenter - Benvenuto su PiumaOS")
+root.geometry("460x320")
+root.resizable(False, False)
+root.configure(bg="#1e1e2e")
+
+# Titolo
+tk.Label(
+    root, text="Benvenuto su PiumaOS 1.0",
+    font=("Sans", 16, "bold"), fg="#89b4fa", bg="#1e1e2e"
+).pack(pady=(18, 4))
+
+tk.Label(
+    root, text="Sistema operativo minimale basato su Debian",
+    font=("Sans", 9), fg="#a6adc8", bg="#1e1e2e"
+).pack(pady=(0, 14))
+
+# Riquadro info sistema
+info_frame = tk.Frame(root, bg="#313244", padx=14, pady=10)
+info_frame.pack(fill="x", padx=24, pady=6)
+
+tk.Label(
+    info_frame, text=f"Kernel: {get_kernel()}",
+    font=("Sans", 10), fg="#cdd6f4", bg="#313244", anchor="w"
+).pack(fill="x")
+
+tk.Label(
+    info_frame, text=f"Memoria RAM: {get_ram()}",
+    font=("Sans", 10), fg="#cdd6f4", bg="#313244", anchor="w"
+).pack(fill="x", pady=(4, 0))
+
+# Pulsanti azione
+btn_frame = tk.Frame(root, bg="#1e1e2e")
+btn_frame.pack(pady=18)
+
+btn_style = {
+    "font": ("Sans", 10, "bold"),
+    "bg": "#45475a",
+    "fg": "#cdd6f4",
+    "activebackground": "#89b4fa",
+    "activeforeground": "#1e1e2e",
+    "bd": 0,
+    "padx": 12,
+    "pady": 8,
+    "cursor": "hand2"
+}
+
+tk.Button(btn_frame, text="Adatta Schermo", command=lambda: run_cmd("xrandr --auto"), **btn_style).grid(row=0, column=0, padx=6, pady=6)
+tk.Button(btn_frame, text="Apri Terminale", command=lambda: run_cmd("lxterminal"), **btn_style).grid(row=0, column=1, padx=6, pady=6)
+tk.Button(btn_frame, text="Esplora File", command=lambda: run_cmd("pcmanfm"), **btn_style).grid(row=1, column=0, padx=6, pady=6)
+tk.Button(btn_frame, text="Info Sistema", command=lambda: messagebox.showinfo("PiumaOS", "PiumaOS 1.0\nCreato da te con Debian & GitHub Actions!"), **btn_style).grid(row=1, column=1, padx=6, pady=6)
+
+root.mainloop()

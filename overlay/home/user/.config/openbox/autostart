@@ -1,2 +1,5 @@
+xrandr --auto &
+
 xsetroot -solid "#1e1e2e" &
+
 tint2 &

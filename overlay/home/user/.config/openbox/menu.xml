@@ -8,9 +8,15 @@
       <action name="Execute"><command>pcmanfm</command></action>
     </item>
     <separator />
-    <item label="Ricarica">
-      <action name="Reconfigure" />
-    </item>
+    <menu id="system-menu" label="Sistema">
+      <item label="Adatta Schermo">
+        <action name="Execute"><command>xrandr --auto</command></action>
+      </item>
+      <item label="Ricarica Desktop">
+        <action name="Reconfigure" />
+      </item>
+    </menu>
+    <separator />
     <item label="Riavvia">
       <action name="Execute"><command>systemctl reboot</command></action>
     </item>
