@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+import os
+import subprocess
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+BG = "#1e1e2e"
+CARD = "#313244"
+ACCENT = "#89b4fa"
+TEXT = "#cdd6f4"
+SUBTEXT = "#a6adc8"
+BTN_BG = "#45475a"
+
+def run(cmd):
+    subprocess.Popen(cmd, shell=True)
+
+def get_out(cmd, default="N/D"):
+    try:
+        return subprocess.check_output(cmd, shell=True, text=True).strip()
+    except Exception:
+        return default
+
+class PiumaSettings(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("PiumaOS - Pannello di Controllo")
+        self.geometry("560x420")
+        self.resizable(False, False)
+        self.configure(bg=BG)
+
+        self._setup_style()
+        self._build_header()
+        self._build_tabs()
+
+    def _setup_style(self):
+        style = ttk.Style(self)
+        style.theme_use("clam")
+        style.configure("TNotebook", background=BG, borderwidth=0)
+        style.configure("TNotebook.Tab", background=CARD, foreground=TEXT, padding=[14, 6], font=("Sans", 10, "bold"))
+        style.map("TNotebook.Tab", background=[("selected", ACCENT)], foreground=[("selected", "#11111b")])
+        style.configure("TFrame", background=BG)
+
+    def _build_header(self):
+        header = tk.Frame(self, bg="#181825", pady=12, padx=20)
+        header.pack(fill="x")
+        tk.Label(header, text="Pannello di Controllo", font=("Sans", 15, "bold"), fg=ACCENT, bg="#181825").pack(side="left")
+        tk.Label(header, text="PiumaOS 1.0", font=("Sans", 10), fg=SUBTEXT, bg="#181825").pack(side="right")
+
+    def _build_tabs(self):
+        nb = ttk.Notebook(self)
+        nb.pack(fill="both", expand=True, padx=16, pady=14)
+
+        tab_display = ttk.Frame(nb)
+        tab_net = ttk.Frame(nb)
+        tab_sys = ttk.Frame(nb)
+        tab_power = ttk.Frame(nb)
+
+        nb.add(tab_display, text="Schermo")
+        nb.add(tab_net, text="Rete")
+        nb.add(tab_sys, text="Sistema")
+        nb.add(tab_power, text="Alimentazione")
+
+        self._fill_display(tab_display)
+        self._fill_net(tab_net)
+        self._fill_sys(tab_sys)
+        self._fill_power(tab_power)
+
+    def _btn(self, parent, text, cmd, bg=BTN_BG, fg=TEXT):
+        return tk.Button(
+            parent, text=text, command=cmd, font=("Sans", 10, "bold"),
+            bg=bg, fg=fg, activebackground=ACCENT, activeforeground="#11111b",
+            bd=0, padx=14, pady=8, cursor="hand2"
+        )
+
+    def _fill_display(self, frame):
+        card = tk.Frame(frame, bg=CARD, padx=16, pady=14)
+        card.pack(fill="x", pady=10)
+
+        tk.Label(card, text="Risoluzione e Adattamento TV / Monitor", font=("Sans", 11, "bold"), fg=TEXT, bg=CARD).pack(anchor="w")
+        tk.Label(card, text="Adatta subito lo schermo oppure scegli una risoluzione fissa:", font=("Sans", 9), fg=SUBTEXT, bg=CARD).pack(anchor="w", pady=(2, 10))
+
+        self._btn(card, "Adatta Automaticamente (xrandr --auto)", lambda: run("xrandr --auto"), bg=ACCENT, fg="#11111b").pack(fill="x", pady=(0, 10))
+
+        res_row = tk.Frame(card, bg=CARD)
+        res_row.pack(fill="x")
+        for res in ["1920x1080", "1366x768", "1280x720", "1024x768"]:
+            self._btn(res_row, res, lambda r=res: run(f"xrandr -s {r}")).pack(side="left", expand=True, fill="x", padx=3)
+
+        card2 = tk.Frame(frame, bg=CARD, padx=16, pady=12)
+        card2.pack(fill="x", pady=6)
+        tk.Label(card2, text="Desktop e Barra", font=("Sans", 11, "bold"), fg=TEXT, bg=CARD).pack(anchor="w", pady=(0, 8))
+        self._btn(card2, "Ricarica Barra e Finestre", lambda: run("killall -SIGUSR1 tint2; openbox --reconfigure")).pack(fill="x")
+
+    def _fill_net(self, frame):
+        card = tk.Frame(frame, bg=CARD, padx=16, pady=14)
+        card.pack(fill="x", pady=10)
+
+        ip_addr = get_out("hostname -I | awk '{print $1}'") or "Non connesso"
+        net_dev = get_out("nmcli -t -f DEVICE,STATE dev | grep connected | head -n 1") or "Nessuna interfaccia attiva"
+
+        tk.Label(card, text="Stato Connessione", font=("Sans", 11, "bold"), fg=TEXT, bg=CARD).pack(anchor="w", pady=(0, 8))
+        self.lbl_ip = tk.Label(card, text=f"Indirizzo IP: {ip_addr}", font=("Sans", 10), fg=TEXT, bg=CARD)
+        self.lbl_ip.pack(anchor="w")
+        self.lbl_dev = tk.Label(card, text=f"Interfaccia: {net_dev}", font=("Sans", 10), fg=SUBTEXT, bg=CARD)
+        self.lbl_dev.pack(anchor="w", pady=(2, 12))
+
+        btn_row = tk.Frame(card, bg=CARD)
+        btn_row.pack(fill="x")
+        self._btn(btn_row, "Aggiorna Stato", self._refresh_net).pack(side="left", expand=True, fill="x", padx=(0, 4))
+        self._btn(btn_row, "Gestore Reti (nmtui)", lambda: run("lxterminal -e nmtui"), bg=ACCENT, fg="#11111b").pack(side="left", expand=True, fill="x", padx=(4, 0))
+
+    def _refresh_net(self):
+        ip_addr = get_out("hostname -I | awk '{print $1}'") or "Non connesso"
+        net_dev = get_out("nmcli -t -f DEVICE,STATE dev | grep connected | head -n 1") or "Nessuna interfaccia attiva"
+        self.lbl_ip.config(text=f"Indirizzo IP: {ip_addr}")
+        self.lbl_dev.config(text=f"Interfaccia: {net_dev}")
+
+    def _fill_sys(self, frame):
+        card = tk.Frame(frame, bg=CARD, padx=16, pady=14)
+        card.pack(fill="x", pady=10)
+
+        kernel = get_out("uname -r")
+        ram = get_out("free -h | awk '/Mem:/ {print $3 \" / \" $2}'")
+        uptime = get_out("uptime -p")
+        cpu = get_out("nproc")
+
+        tk.Label(card, text="Informazioni Hardware e Sistema", font=("Sans", 11, "bold"), fg=TEXT, bg=CARD).pack(anchor="w", pady=(0, 10))
+        for label, val in [
+            ("Sistema Operativo:", "PiumaOS 1.0 (Debian Bookworm)"),
+            ("Versione Kernel:", kernel),
+            ("Core CPU attivi:", f"{cpu} core"),
+            ("Memoria RAM usata:", ram),
+            ("Tempo di attività:", uptime),
+        ]:
+            row = tk.Frame(card, bg=CARD)
+            row.pack(fill="x", pady=2)
+            tk.Label(row, text=label, font=("Sans", 10, "bold"), fg=SUBTEXT, bg=CARD, width=20, anchor="w").pack(side="left")
+            tk.Label(row, text=val, font=("Sans", 10), fg=TEXT, bg=CARD, anchor="w").pack(side="left")
+
+        self._btn(frame, "Apri Monitor Risorse (top)", lambda: run("lxterminal -e top")).pack(fill="x", pady=6)
+
+    def _fill_power(self, frame):
+        card = tk.Frame(frame, bg=CARD, padx=16, pady=16)
+        card.pack(fill="x", pady=10)
+
+        tk.Label(card, text="Sessione e Alimentazione", font=("Sans", 11, "bold"), fg=TEXT, bg=CARD).pack(anchor="w", pady=(0, 12))
+        self._btn(card, "Riavvia PiumaOS", lambda: self._confirm_power("Riavviare il sistema?", "systemctl reboot")).pack(fill="x", pady=4)
+        self._btn(card, "Spegni il Computer", lambda: self._confirm_power("Spegnere il computer?", "systemctl poweroff"), bg="#f38ba8", fg="#11111b").pack(fill="x", pady=4)
+
+    def _confirm_power(self, msg, cmd):
+        if messagebox.askyesno("Conferma", msg):
+            run(cmd)
+
+if __name__ == "__main__":
+    app = PiumaSettings()
+    app.mainloop()

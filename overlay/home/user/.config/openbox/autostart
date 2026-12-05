@@ -1,7 +1,5 @@
-
 xrandr --auto &
 
-xsetroot -mod 4 4 -fg "#24273a" -bg "#181926" &
-
+pcmanfm --desktop &
 
 tint2 &

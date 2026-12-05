@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Esplora File
+Comment=Gestisci cartelle e file
+Exec=pcmanfm
+Icon=system-file-manager
+Terminal=false
+Type=Application
+Categories=System;FileManager;
