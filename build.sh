@@ -15,7 +15,7 @@ rm -rf "$WORK_DIR"
 mkdir -p "$CHROOT_DIR" "$ISO_DIR/live" "$ISO_DIR/boot/grub"
 
 # 1. Bootstrap minimo Debian
-debootstrap --arch="$ARCH" --variant=minbase "$DISTRO" "$CHROOT_DIR" http://debian.org
+debootstrap --arch="$ARCH" --variant=minbase "$DISTRO" "$CHROOT_DIR" http://deb.debian.org/debian/
 
 # 2. Montaggi per chroot
 mount --bind /dev "$CHROOT_DIR/dev"
