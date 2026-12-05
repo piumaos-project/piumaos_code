@@ -67,6 +67,8 @@ apt-get install -y --no-install-recommends \
   lxterminal \
   arc-theme \
   python3-tk \
+  firefox-esr \
+  firefox-esr-l10n-it \
   papirus-icon-theme \
   sudo
 

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_menu xmlns="http://openbox.org">
   <menu id="root-menu" label="PiumaOS">
+    <item label="Firefox">
+      <action name="Execute"><command>firefox-esr</command></action>
+    </item>
+    <item label="PiumaCenter">
+      <action name="Execute"><command>piuma-center</command></action>
+    </item>
     <item label="Terminale">
       <action name="Execute"><command>lxterminal</command></action>
     </item>

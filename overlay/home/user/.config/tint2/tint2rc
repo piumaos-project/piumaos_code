@@ -19,15 +19,15 @@ background_color = #363a4f 100
 border_color = #89b4fa 100
 
 #-------------------------------------
-# Panel (sollevato di 42px per TV e centrato all'88%)
+# Panel
 panel_items = LTSC
-panel_size = 88% 42
-panel_margin = 0 42
+panel_size = 90% 42
+panel_margin = 0 28
 panel_padding = 12 5 12
 panel_background_id = 1
 wm_menu = 1
 panel_dock = 0
-panel_position = bottom center horizontal
+panel_position = top center horizontal
 panel_layer = top
 panel_monitor = all
 autohide = 0
@@ -41,6 +41,7 @@ launcher_icon_asb = 100 0 0
 launcher_icon_theme_override = 0
 startup_notifications = 1
 launcher_item_app = /usr/share/applications/piuma-center.desktop
+launcher_item_app = /usr/share/applications/firefox-esr.desktop
 launcher_item_app = /usr/share/applications/lxterminal.desktop
 launcher_item_app = /usr/share/applications/pcmanfm.desktop
 
