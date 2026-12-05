@@ -1,5 +1,7 @@
+
 xrandr --auto &
 
-xsetroot -solid "#1e1e2e" &
+xsetroot -mod 4 4 -fg "#24273a" -bg "#181926" &
+
 
 tint2 &

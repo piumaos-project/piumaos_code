@@ -27,10 +27,10 @@
     </names>
   </desktops>
   <margins>
-    <top>8</top>
-    <bottom>56</bottom>
-    <left>8</left>
-    <right>8</right>
+    <top>12</top>
+    <bottom>92</bottom>
+    <left>12</left>
+    <right>12</right>
   </margins>
   <keyboard>
     <keybind key="A-F4">

@@ -1,27 +1,29 @@
 #-------------------------------------
-# Background
-rounded = 10
+# Background 1: Pannello principale
+rounded = 14
 border_width = 1
 border_sides = TBLR
-background_color = #181825 92
-border_color = #45475a 100
+background_color = #11111b 94
+border_color = #89b4fa 70
 
-rounded = 6
+# Background 2: Finestre aperte inattive
+rounded = 8
 border_width = 0
-background_color = #313244 100
+background_color = #24273a 100
 border_color = #000000 0
 
-rounded = 6
+# Background 3: Finestra attiva evidenziata
+rounded = 8
 border_width = 1
-background_color = #45475a 100
+background_color = #363a4f 100
 border_color = #89b4fa 100
 
 #-------------------------------------
-# Panel (adattivo al 92% con margine anti-overscan TV)
+# Panel (sollevato di 42px per TV e centrato all'88%)
 panel_items = LTSC
-panel_size = 92% 38
-panel_margin = 0 10
-panel_padding = 8 4 8
+panel_size = 88% 42
+panel_margin = 0 42
+panel_padding = 12 5 12
 panel_background_id = 1
 wm_menu = 1
 panel_dock = 0
@@ -32,19 +34,20 @@ autohide = 0
 
 #-------------------------------------
 # Launcher (icone rapide a sinistra)
-launcher_padding = 4 2 6
+launcher_padding = 6 2 8
 launcher_background_id = 0
-launcher_icon_size = 22
+launcher_icon_size = 24
 launcher_icon_asb = 100 0 0
 launcher_icon_theme_override = 0
 startup_notifications = 1
+launcher_item_app = /usr/share/applications/piuma-center.desktop
 launcher_item_app = /usr/share/applications/lxterminal.desktop
 launcher_item_app = /usr/share/applications/pcmanfm.desktop
 
 #-------------------------------------
 # Taskbar
 taskbar_mode = single_desktop
-taskbar_padding = 4 0 4
+taskbar_padding = 6 0 6
 taskbar_background_id = 0
 taskbar_active_background_id = 0
 
@@ -54,18 +57,18 @@ task_text = 1
 task_icon = 1
 task_centered = 0
 urgent_nb_of_blink = 100000
-task_maximum_size = 180 32
-task_padding = 8 4 6
+task_maximum_size = 190 34
+task_padding = 10 4 8
 task_font = Sans Bold 9
 task_tooltip = 1
-task_font_color = #cdd6f4 100
+task_font_color = #cad3f5 100
 task_background_id = 2
 task_active_background_id = 3
 task_iconified_background_id = 2
 
 #-------------------------------------
 # System tray
-systray_padding = 4 2 4
+systray_padding = 6 2 6
 systray_background_id = 0
 systray_sort = ascending
 systray_icon_size = 20
@@ -73,10 +76,9 @@ systray_icon_size = 20
 #-------------------------------------
 # Clock
 time1_format = %H:%M
-time2_format = %d/%m/%Y
-time1_font = Sans Bold 10
-time2_font = Sans 7
-clock_font_color = #cdd6f4 100
-clock_padding = 8 2
+time2_format = %a %d %b
+time1_font = Sans Bold 11
+time2_font = Sans 8
+clock_font_color = #89b4fa 100
+clock_padding = 10 2
 clock_background_id = 0
-clock_lclick_command = 
