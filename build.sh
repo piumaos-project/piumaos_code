@@ -15,7 +15,7 @@ rm -rf "$WORK_DIR"
 mkdir -p "$CHROOT_DIR" "$ISO_DIR/live" "$ISO_DIR/boot/grub"
 
 # 1. Bootstrap minimo Debian
-debootstrap --arch="$ARCH" --variant=minbase "$DISTRO" "$CHROOT_DIR" http://deb.debian.org/debian/
+debootstrap --arch="$ARCH" --variant=minbase "$DISTRO" "$CHROOT_DIR" http://debian.org
 
 # 2. Montaggi per chroot
 mount --bind /dev "$CHROOT_DIR/dev"
@@ -42,7 +42,11 @@ apt-get install -y --no-install-recommends \
   linux-image-amd64 \
   live-boot \
   systemd-sysv \
+  udev \
+  dbus \
   dbus-x11 \
+  kmod \
+  procps \
   network-manager \
   locales \
   console-setup \
@@ -65,7 +69,6 @@ apt-get install -y --no-install-recommends \
 
 echo "$OS_ID" > /etc/hostname
 
-# Permette a startx di avviare Xorg senza problemi di permessi su VM
 cat << 'XWRAP' > /etc/X11/Xwrapper.config
 allowed_users=anybody
 needs_root_rights=yes
@@ -148,7 +151,7 @@ cp "$CHROOT_DIR"/boot/initrd.img-* "$ISO_DIR/live/initrd"
 mksquashfs "$CHROOT_DIR" "$ISO_DIR/live/filesystem.squashfs" \
   -comp xz -b 1M -Xdict-size 100% -noappend
 
-# 7. Menu GRUB
+# 7. Menu GRUB (senza quiet per vedere eventuali messaggi di boot)
 cat << EOF > "$ISO_DIR/boot/grub/grub.cfg"
 set default="0"
 set timeout=3
@@ -156,7 +159,7 @@ set menu_color_normal=white/black
 set menu_color_highlight=black/light-cyan
 
 menuentry "Avvia $OS_NAME (Live)" {
-    linux /live/vmlinuz boot=live quiet
+    linux /live/vmlinuz boot=live
     initrd /live/initrd
 }
 
