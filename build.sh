@@ -15,7 +15,7 @@ rm -rf "$WORK_DIR"
 mkdir -p "$CHROOT_DIR" "$ISO_DIR/live" "$ISO_DIR/boot/grub"
 
 # 1. Bootstrap minimo Debian
-debootstrap --arch="$ARCH" --variant=minbase "$DISTRO" "$CHROOT_DIR" http://deb.debian.org/debian/
+debootstrap --arch="$ARCH" --variant=minbase "$DISTRO" "$CHROOT_DIR" http://debian.org
 
 # 2. Montaggi per chroot
 mount --bind /dev "$CHROOT_DIR/dev"
@@ -42,14 +42,18 @@ apt-get install -y --no-install-recommends \
   linux-image-amd64 \
   live-boot \
   systemd-sysv \
+  dbus-x11 \
   network-manager \
   locales \
   console-setup \
   keyboard-configuration \
   xserver-xorg-core \
+  xserver-xorg-legacy \
   xserver-xorg-input-all \
   xserver-xorg-video-fbdev \
   xserver-xorg-video-vesa \
+  xserver-xorg-video-vmware \
+  xserver-xorg-video-qxl \
   x11-xserver-utils \
   xinit \
   openbox \
@@ -60,6 +64,12 @@ apt-get install -y --no-install-recommends \
   sudo
 
 echo "$OS_ID" > /etc/hostname
+
+# Permette a startx di avviare Xorg senza problemi di permessi su VM
+cat << 'XWRAP' > /etc/X11/Xwrapper.config
+allowed_users=anybody
+needs_root_rights=yes
+XWRAP
 
 # Lingua e fuso orario italiani
 sed -i 's/# it_IT.UTF-8 UTF-8/it_IT.UTF-8 UTF-8/' /etc/locale.gen
@@ -86,7 +96,7 @@ EndSection
 XKBD
 
 # Utente live con autologin e avvio automatico di X
-useradd -m -s /bin/bash -G sudo user
+useradd -m -s /bin/bash -G sudo,video,tty,input user
 echo "user:live" | chpasswd
 echo "user ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/user
 
@@ -103,7 +113,7 @@ XINIT
 
 cat << 'PROFILE' >> /home/user/.profile
 if [ -z "\$DISPLAY" ] && [ "\$(tty)" = "/dev/tty1" ]; then
-  startx
+  startx -- -keeptty > /home/user/xorg.log 2>&1
 fi
 PROFILE
 EOF
@@ -146,7 +156,7 @@ set menu_color_normal=white/black
 set menu_color_highlight=black/light-cyan
 
 menuentry "Avvia $OS_NAME (Live)" {
-    linux /live/vmlinuz boot=live quiet splash
+    linux /live/vmlinuz boot=live quiet
     initrd /live/initrd
 }
 
